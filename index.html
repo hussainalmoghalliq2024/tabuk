@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تبوك - نظام المصروفات المشتركة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0d1117;--sur:#161b22;--sur2:#1e2530;--bdr:#2a3441;
+  --blue:#4f8ef7;--blue-d:#2a4a8f;--blue-g:rgba(79,142,247,.15);
+  --green:#2ea44f;--green-g:rgba(46,164,79,.12);
+  --red:#f85149;--red-g:rgba(248,81,73,.12);
+  --amber:#e8a020;--amber-g:rgba(232,160,32,.12);
+  --purple:#a78bfa;--purple-g:rgba(167,139,250,.12);
+  --txt:#e6edf3;--mut:#7d8590;--mut2:#4a5568;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px;direction:rtl;}
+
+.hdr{background:linear-gradient(135deg,#0d1117,#161b22,#0a1220);border-bottom:1px solid var(--blue-d);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;gap:12px;flex-wrap:wrap;}
+.hdr-l{display:flex;align-items:center;gap:12px;}
+.logo{width:44px;height:44px;background:radial-gradient(circle at 30% 30%,var(--blue),var(--blue-d));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.hdr h1{font-size:20px;font-weight:900;color:var(--blue);}
+.hdr .sub{font-size:11px;color:var(--mut);}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.admin-chip{font-family:'Tajawal',sans-serif;background:var(--sur2);border:1px solid var(--bdr);color:var(--txt);font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.admin-chip.logged-in{background:var(--green-g);border-color:var(--green);color:var(--green);}
+.admin-chip:hover{filter:brightness(1.15);}
+
+.tabs{display:flex;gap:2px;padding:12px 24px 0;border-bottom:1px solid var(--bdr);background:var(--sur);overflow-x:auto;}
+.tab{padding:8px 18px;border-radius:7px 7px 0 0;border:1px solid transparent;border-bottom:none;font-family:'Tajawal',sans-serif;font-size:14px;cursor:pointer;color:var(--mut);background:transparent;white-space:nowrap;}
+.tab.active{background:var(--bg);color:var(--blue);border-color:var(--bdr);border-bottom-color:var(--bg);margin-bottom:-1px;font-weight:700;}
+.tab:hover:not(.active){color:var(--txt);background:var(--sur2);}
+
+.main{padding:22px 24px;max-width:1000px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+
+#banner{font-size:12px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:18px;display:none;}
+#banner.L{background:var(--blue-g);border:1px solid var(--blue-d);color:var(--blue);display:block;}
+#banner.S{background:var(--green-g);border:1px solid var(--green);color:var(--green);display:block;}
+#banner.E{background:var(--red-g);border:1px solid var(--red);color:var(--red);display:block;}
+
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;gap:14px;color:var(--mut);font-size:14px;}
+.spinner{width:34px;height:34px;border:3px solid var(--bdr);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:14px 16px;}
+.card .cl{font-size:11px;color:var(--mut);margin-bottom:6px;}
+.card .cv{font-size:20px;font-weight:700;direction:ltr;}
+.cv.blue{color:var(--blue);}.cv.green{color:var(--green);}.cv.red{color:var(--red);}.cv.amber{color:var(--amber);}
+
+.stitle{font-size:14px;font-weight:700;color:var(--blue);margin:20px 0 12px;display:flex;align-items:center;justify-content:space-between;}
+
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px;}
+.mcard{background:var(--sur);border:1px solid var(--bdr);border-radius:13px;overflow:hidden;}
+.mcard-h{padding:14px 16px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;}
+.mav{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.mname{font-size:15px;font-weight:700;}
+.mcard-b{padding:10px 16px;}
+.mr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bdr);font-size:13px;}
+.mr:last-child{border-bottom:none;}
+.mrl{color:var(--mut);}
+.mrr{font-weight:600;}
+
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;}
+.b-paid{background:var(--green-g);color:var(--green);border:1px solid var(--green);}
+.b-unpaid{background:var(--red-g);color:var(--red);border:1px solid var(--red);}
+.b-blue{background:var(--blue-g);color:var(--blue);border:1px solid var(--blue-d);}
+.b-pending{background:var(--amber-g);color:var(--amber);border:1px solid var(--amber);}
+.chip{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;}
+
+.twrap{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;overflow:hidden;overflow-x:auto;margin-bottom:18px;}
+table{width:100%;border-collapse:collapse;min-width:420px;}
+thead{background:var(--sur2);}
+th{padding:9px 13px;font-size:11px;font-weight:600;color:var(--mut);text-align:right;border-bottom:1px solid var(--bdr);white-space:nowrap;}
+td{padding:9px 13px;font-size:13px;border-bottom:1px solid var(--bdr);}
+tr:last-child td{border-bottom:none;}
+.apos{color:var(--red);font-weight:600;direction:ltr;display:inline-block;}
+.aneg{color:var(--green);font-weight:600;direction:ltr;display:inline-block;}
+
+.btn{font-family:'Tajawal',sans-serif;background:var(--blue);border:none;color:#fff;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px;cursor:pointer;}
+.btn:hover{filter:brightness(1.1);}
+.btn.secondary{background:var(--sur2);border:1px solid var(--bdr);color:var(--txt);}
+.btn.danger{background:var(--red);}
+.btn.sm{padding:5px 11px;font-size:12px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.formbox{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:18px;margin-bottom:20px;}
+.frow{margin-bottom:12px;}
+.frow label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;}
+.frow input, .frow select, .frow textarea{width:100%;background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:9px 11px;color:var(--txt);font-family:'Tajawal',sans-serif;font-size:14px;}
+.frow textarea{resize:vertical;min-height:60px;}
+.frow-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.frow small{display:block;color:var(--mut);font-size:11px;margin-top:4px;}
+
+.req-card{background:var(--sur);border:1px solid var(--amber);border-radius:11px;padding:14px 16px;margin-bottom:12px;}
+.req-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.req-actions{display:flex;gap:8px;margin-top:10px;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--sur);border:1px solid var(--bdr);border-radius:13px;padding:22px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:16px;margin-bottom:14px;color:var(--blue);}
+
+
+@media(max-width:640px){
+  .hdr{padding:12px 14px;}.tabs{padding:10px 12px 0;}.main{padding:14px 12px;}
+  .cards{grid-template-columns:1fr 1fr;}.mgrid{grid-template-columns:1fr;}
+  .frow-2col{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">🏠</div>
+    <div>
+      <h1>مصروفات تبوك</h1>
+      <div class="sub">نظام متابعة المصروفات المشتركة</div>
+    </div>
+  </div>
+  <button class="admin-chip" id="admin-chip" onclick="onAdminChipClick()">🔒 دخول المسؤول</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab(0,this)">📊 نظرة عامة</button>
+  <button class="tab" onclick="showTab(1,this)">🧾 المصروفات</button>
+  <button class="tab" onclick="showTab(2,this)">🔄 التحويلات</button>
+  <button class="tab" onclick="showTab(3,this)">✉️ طلب مصروف</button>
+  <button class="tab" id="admin-tab-btn" onclick="showTab(4,this)" style="display:none">🛠️ لوحة المسؤول</button>
+</div>
+
+<div class="main">
+  <div id="banner"></div>
+  <div id="loading"><div class="spinner"></div><div>جاري تحميل البيانات من GitHub...</div></div>
+  <div id="app" style="display:none">
+
+    <div class="panel active" id="tab0">
+      <div class="stitle">ملخص عام</div>
+      <div class="cards" id="ov-cards"></div>
+      <div class="stitle">رصيد كل عضو</div>
+      <div class="mgrid" id="ov-members"></div>
+    </div>
+
+    <div class="panel" id="tab1">
+      <div class="stitle">جميع المصروفات <span id="add-exp-btn-wrap" style="display:none"><button class="btn sm" onclick="openModal('expense')">+ إضافة مصروف</button></span></div>
+      <div class="twrap">
+        <table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ الكلي</th><th>دفعها</th><th>حصة حسين</th><th>حصة محمد</th><th class="adm-col"></th></tr></thead>
+        <tbody id="exp-body"></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel" id="tab2">
+      <div class="stitle">التحويلات بين الطرفين <span id="add-tr-btn-wrap" style="display:none"><button class="btn sm" onclick="openModal('transfer')">+ إضافة تحويل</button></span></div>
+      <div class="twrap">
+        <table><thead><tr><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>ملاحظة</th><th class="adm-col"></th></tr></thead>
+        <tbody id="tr-body"></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel" id="tab3">
+      <div class="stitle">طلب إضافة مصروف</div>
+      <p style="color:var(--mut);font-size:13px;margin-bottom:16px">أرسل طلبك وسيصل إشعار فوري بالبريد الإلكتروني لحسين للمراجعة والموافقة قبل إضافته رسمياً للمصروفات.</p>
+      <div class="formbox">
+        <div class="frow">
+          <label>مقدّم الطلب</label>
+          <select id="req-who"><option value="hjm">حسين المغلق</option><option value="mq">محمد قريش</option></select>
+        </div>
+        <div class="frow">
+          <label>وصف المصروف</label>
+          <input type="text" id="req-desc" placeholder="مثال: فاتورة الكهرباء">
+        </div>
+        <div class="frow-2col">
+          <div class="frow"><label>المبلغ الكلي (ر.س)</label><input type="number" id="req-amount" placeholder="0"></div>
+          <div class="frow"><label>التاريخ</label><input type="date" id="req-date"></div>
+        </div>
+        <div class="frow"><label>ملاحظات (اختياري)</label><textarea id="req-note"></textarea></div>
+        <button class="btn" id="req-submit-btn" onclick="submitRequest()">إرسال الطلب</button>
+        <div id="req-error" style="color:var(--red);font-size:12px;margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab4">
+      <div id="admin-login-box" class="formbox" style="max-width:380px">
+        <div class="stitle" style="margin-top:0">تسجيل دخول المسؤول</div>
+        <div class="frow"><label>اسم المستخدم</label><input type="text" id="login-username" autocomplete="username"></div>
+        <div class="frow"><label>كلمة المرور</label><input type="password" id="login-password" autocomplete="current-password"></div>
+        <button class="btn" id="login-btn" onclick="adminLogin()">دخول</button>
+        <div id="login-error" style="color:var(--red);font-size:12px;margin-top:10px"></div>
+      </div>
+      <div id="admin-panel-box" style="display:none">
+
+        <div class="stitle">طلبات بانتظار الموافقة <span id="req-count" class="badge b-pending"></span></div>
+        <div id="pending-requests"></div>
+        <div class="stitle">إجراءات سريعة</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="openModal('expense')">+ إضافة مصروف مباشرة</button>
+          <button class="btn secondary" onclick="openModal('transfer')">+ إضافة تحويل</button>
+          <button class="btn danger" onclick="adminLogout()">تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Add/Edit Expense Modal -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <h3 id="exp-title">إضافة مصروف مشترك</h3>
+    <div class="frow"><label>الوصف</label><input type="text" id="exp-desc"></div>
+    <div class="frow-2col">
+      <div class="frow"><label>المبلغ الكلي (ر.س)</label><input type="number" id="exp-total" oninput="syncExpenseShares()"></div>
+      <div class="frow"><label>التاريخ</label><input type="date" id="exp-date"></div>
+    </div>
+    <div class="frow"><label>من دفع المبلغ فعلياً؟</label>
+      <select id="exp-paidby" onchange="syncExpenseShares()">
+        <option value="hjm">حسين المغلق</option>
+        <option value="mq">محمد قريش</option>
+      </select>
+    </div>
+    <div class="frow-2col">
+      <div class="frow"><label>حصة حسين (ر.س)</label><input type="number" id="exp-share-hjm" oninput="markExpenseManual()"></div>
+      <div class="frow"><label>حصة محمد (ر.س)</label><input type="number" id="exp-share-mq" oninput="markExpenseManual()"></div>
+    </div>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:12px">يتم افتراض القسمة 50/50 تلقائياً — يمكنك تعديل الحصتين يدوياً إذا احتجت.</p>
+    <div style="display:flex;gap:10px"><button class="btn" id="exp-save-btn" onclick="saveExpense()">حفظ</button><button class="btn secondary" onclick="closeModal('expense')">إلغاء</button></div>
+    <div id="exp-error" style="color:var(--red);font-size:12px;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- Add Transfer Modal -->
+<div class="modal-overlay" id="modal-transfer">
+  <div class="modal">
+    <h3 id="tr-title">إضافة تحويل</h3>
+    <div class="frow-2col">
+      <div class="frow"><label>من</label><select id="tr-from"><option value="hjm">حسين المغلق</option><option value="mq">محمد قريش</option></select></div>
+      <div class="frow"><label>إلى</label><select id="tr-to"><option value="mq">محمد قريش</option><option value="hjm">حسين المغلق</option></select></div>
+    </div>
+    <div class="frow-2col">
+      <div class="frow"><label>المبلغ (ر.س)</label><input type="number" id="tr-amount"></div>
+      <div class="frow"><label>التاريخ</label><input type="date" id="tr-date"></div>
+    </div>
+    <div class="frow"><label>ملاحظة (اختياري)</label><input type="text" id="tr-note" placeholder="مثال: تصفية الشهر"></div>
+    <div style="display:flex;gap:10px"><button class="btn" id="tr-save-btn" onclick="saveTransfer()">حفظ</button><button class="btn secondary" onclick="closeModal('transfer')">إلغاء</button></div>
+    <div id="tr-error" style="color:var(--red);font-size:12px;margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   SETUP — all data (expenses, transfers, requests) lives in data.json in
+   this GitHub repo. All saving goes through the Google Apps Script
+   (file Code.gs), which holds the GitHub token and your admin
+   username/password in its "Script properties". This page never needs a
+   token. Steps: see the header of Code.gs, then paste its Web app URL
+   (ends in /exec) into APPS_SCRIPT_URL below and upload this file.
+   ════════════════════════════════════════════════════════════════════ */
+
+const GITHUB_OWNER  = "hussainalmoghalliq2024";
+const GITHUB_REPO   = "tabuk";
+const GITHUB_BRANCH = "main";
+const DATA_PATH     = "data.json";
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLPahS0_EAsPHF-ZeCk536kTKYu1x4TYvvlIBZbhRUW7FHQkaUcT5bjKBG_h2RcVxc/exec";
+const ADMIN_NOTIFY_EMAIL = "hussain.almoghalliq@gmail.com";
+
+// Admin username/password are NOT stored here — they live in the Apps
+// Script project's own "Script Properties" (see STEP 3 in the setup
+// instructions above) and are checked there, server-side.
+const SETUP_INCOMPLETE = APPS_SCRIPT_URL.indexOf("PASTE_YOUR") === 0;
+
+// ── Member config ──
+const M = {
+  hjm: { key:'hjm', name:'حسين المغلق', ini:'حم', c:'var(--blue)',  bg:'rgba(79,142,247,.15)', bdr:'#4f8ef7' },
+  mq:  { key:'mq',  name:'محمد قريش',   ini:'مق', c:'var(--green)', bg:'rgba(46,164,79,.15)',  bdr:'#2ea44f' },
+};
+function fmt(v){ if(v==null||isNaN(v)) return '—'; return Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س'; }
+function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00'); const AR_M=['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; return `${d.getDate()} ${AR_M[d.getMonth()+1]} ${d.getFullYear()}`; }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64decode(str){ return decodeURIComponent(escape(atob(str))); }
+
+let DATA = { expenses: [], transfers: [], requests: [] };
+let currentSha = null;
+let isAdmin = false;
+const CACHE_K = 'tabuk_data_v1';
+
+function setBanner(cls,msg){const b=document.getElementById('banner');b.className=cls;b.textContent=msg;}
+
+function init(){
+  isAdmin = sessionStorage.getItem('tabuk_admin') === '1';
+
+  if (SETUP_INCOMPLETE){
+    setBanner('E','⚠️ لم يكتمل إعداد الموقع بعد. افتح كود الصفحة واتبع تعليمات الإعداد في أعلى قسم الـ script (كلمة مرور المسؤول ورابط Google Apps Script).');
+  }
+
+  applyAdminUI();
+  loadData();
+}
+
+function applyAdminUI(){
+  document.getElementById('admin-chip').textContent = isAdmin ? '✅ مسجل كمسؤول' : '🔒 دخول المسؤول';
+  document.getElementById('admin-chip').classList.toggle('logged-in', isAdmin);
+  document.getElementById('admin-tab-btn').style.display = isAdmin ? '' : 'none';
+  document.getElementById('admin-login-box').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('admin-panel-box').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('add-exp-btn-wrap').style.display = isAdmin ? 'inline' : 'none';
+  document.getElementById('add-tr-btn-wrap').style.display = isAdmin ? 'inline' : 'none';
+}
+
+// ── Load data.json from GitHub (public read, no token needed) ──
+function loadData(){
+  const url = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${DATA_PATH}?t=${Date.now()}`;
+  fetch(url).then(r=>{
+    if (r.status === 404){ DATA = {expenses:[],transfers:[],requests:[]}; return null; }
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(json=>{
+    if (json){ DATA = json; if (!DATA.requests) DATA.requests = []; }
+    localStorage.setItem(CACHE_K, JSON.stringify(DATA));
+    finishLoad();
+  }).catch(err=>{
+    const cached = localStorage.getItem(CACHE_K);
+    if (cached){ DATA = JSON.parse(cached); setBanner('L','⚠️ تعذر الاتصال بـ GitHub، يتم عرض آخر نسخة محفوظة محلياً.'); finishLoad(); }
+    else { setBanner('E','تعذر تحميل البيانات: '+err.message); document.getElementById('loading').style.display='none'; document.getElementById('app').style.display='block'; }
+  });
+}
+function finishLoad(){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='block';
+  render();
+}
+
+// ── Admin operations ──
+// All saving is done by the Google Apps Script (it holds the GitHub token),
+// so this page never needs a GitHub token. Every call re-sends the admin
+// username/password, which the script verifies before touching data.json.
+function adminOp(op, payload, onDone, onErr){
+  const u = sessionStorage.getItem('tabuk_u'), p = sessionStorage.getItem('tabuk_p');
+  if (!u || !p){ onErr('انتهت الجلسة — سجّل الدخول من جديد.'); return; }
+  fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ action:'admin', username:u, password:p, op:op, payload:payload }) })
+    .then(r=>r.json())
+    .then(res=>{
+      if (!res.ok){ onErr(res.error==='auth' ? 'انتهت الجلسة — سجّل الدخول من جديد.' : ('فشل الحفظ: '+(res.error||'خطأ غير معروف'))); return; }
+      DATA = res.data; if (!DATA.requests) DATA.requests = [];
+      localStorage.setItem(CACHE_K, JSON.stringify(DATA));
+      onDone();
+    })
+    .catch(e=> onErr('تعذر الاتصال بالخادم: '+e.message));
+}
+
+// ── Balance computation ──
+function computeBalances(){
+  let net = 0;
+  DATA.expenses.forEach(e=>{
+    const shareHjm = Number(e.shareHjm||0), shareMq = Number(e.shareMq||0);
+    if (e.paidBy==='hjm') net += shareMq;
+    else if (e.paidBy==='mq') net -= shareHjm;
+  });
+  DATA.transfers.forEach(t=>{
+    const amt = Number(t.amount||0);
+    if (t.from==='mq' && t.to==='hjm') net -= amt;
+    else if (t.from==='hjm' && t.to==='mq') net += amt;
+  });
+  return { hjm: -net, mq: net };
+}
+
+function render(){
+  renderOverview();
+  renderExpenses();
+  renderTransfers();
+  renderRequests();
+}
+
+function balBadge(bal){
+  if (Math.abs(bal)<0.5) return `<span class="badge b-paid">✓ مسدد</span>`;
+  if (bal>0) return `<span class="badge b-unpaid">عليه ${fmt(bal)}</span>`;
+  return `<span class="badge b-blue">له ${fmt(Math.abs(bal))}</span>`;
+}
+
+function renderOverview(){
+  const bal = computeBalances();
+  const totalExp = DATA.expenses.reduce((s,e)=>s+Number(e.total||0),0);
+  document.getElementById('ov-cards').innerHTML=`
+    <div class="card"><div class="cl">إجمالي المصروفات المشتركة</div><div class="cv blue">${fmt(totalExp)}</div></div>
+    <div class="card"><div class="cl">عدد المصروفات</div><div class="cv">${DATA.expenses.length}</div></div>
+    <div class="card"><div class="cl">عدد التحويلات</div><div class="cv">${DATA.transfers.length}</div></div>
+    <div class="card"><div class="cl">طلبات بانتظار الموافقة</div><div class="cv amber">${(DATA.requests||[]).filter(r=>r.status==='pending').length}</div></div>
+  `;
+  document.getElementById('ov-members').innerHTML = Object.values(M).map(mm=>{
+    const k = mm.key, b = bal[k];
+    const paid = DATA.expenses.filter(e=>e.paidBy===k).reduce((x,e)=>x+Number(e.total||0),0);
+    const share = DATA.expenses.reduce((x,e)=>x+Number((k==='hjm'?e.shareHjm:e.shareMq)||0),0);
+    const sent = DATA.transfers.filter(t=>t.from===k).reduce((x,t)=>x+Number(t.amount||0),0);
+    return `<div class="mcard" style="border-color:${mm.bdr}">
+      <div class="mcard-h"><div class="mav" style="background:${mm.bg};color:${mm.c}">${mm.ini}</div><div class="mname">${mm.name}</div></div>
+      <div class="mcard-b">
+        <div class="mr"><span class="mrl">إجمالي ما دفعه للمصروفات</span><span class="mrr" style="color:${mm.c}">${fmt(paid)}</span></div>
+        <div class="mr"><span class="mrl">حصته من المصروفات</span><span class="mrr">${fmt(share)}</span></div>
+        <div class="mr"><span class="mrl">حوّل للطرف الآخر</span><span class="mrr">${fmt(sent)}</span></div>
+        <div class="mr"><span class="mrl">الرصيد الحالي</span><span class="mrr">${balBadge(b)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function mChip(key){ const mm=M[key]; if(!mm) return key||'—'; return `<span class="chip" style="background:${mm.bg};color:${mm.c};border:1px solid ${mm.bdr}">${mm.name}</span>`; }
+
+function actBtns(kind,id){
+  if (!isAdmin || !id) return '<td class="adm-col"></td>';
+  return `<td class="adm-col" style="white-space:nowrap"><button class="btn sm secondary" onclick="edit${kind}('${id}')">تعديل</button> <button class="btn sm danger" onclick="delete${kind}('${id}')">حذف</button></td>`;
+}
+function renderExpenses(){
+  document.querySelectorAll('.adm-col').forEach(el=>el.style.display = isAdmin ? '' : 'none');
+  document.getElementById('exp-body').innerHTML = DATA.expenses.length ? DATA.expenses.slice().reverse().map(e=>`
+    <tr><td>${fmtDate(e.date)}</td><td>${esc(e.desc)||'—'}</td><td class="apos">${fmt(e.total)}</td>
+    <td>${mChip(e.paidBy)}</td><td>${fmt(e.shareHjm)}</td><td>${fmt(e.shareMq)}</td>${actBtns('Expense',e.id)}</tr>
+  `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">لا توجد مصروفات بعد</td></tr>';
+}
+
+function renderTransfers(){
+  document.getElementById('tr-body').innerHTML = DATA.transfers.length ? DATA.transfers.slice().reverse().map(t=>`
+    <tr><td>${fmtDate(t.date)}</td><td>${mChip(t.from)}</td><td>${mChip(t.to)}</td><td class="aneg">${fmt(t.amount)}</td><td style="color:var(--mut)">${esc(t.note)||'—'}</td>${actBtns('Transfer',t.id)}</tr>
+  `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">لا توجد تحويلات بعد</td></tr>';
+}
+
+// ── Requests ──
+// Pending requests live directly inside data.json (DATA.requests), so no
+// separate Google Sheet is needed. A public visitor can't write to GitHub
+// themselves, so "submit" goes through the Apps Script, which appends the
+// request to data.json using its OWN GitHub token (set in its Script
+// Properties — see setup instructions) and emails the admin. Once a
+// request is in data.json, approving/rejecting it is just a normal admin
+// edit, done with the admin's own browser-stored GitHub token — no more
+// Apps Script calls needed at that point.
+function renderRequests(){
+  const pending = (DATA.requests||[]).filter(r=>r.status==='pending');
+  const countEl = document.getElementById('req-count');
+  if (countEl) countEl.textContent = pending.length;
+  if (!isAdmin) return;
+  const box = document.getElementById('pending-requests');
+  if (!box) return;
+  box.innerHTML = pending.length ? pending.map(r=>`
+    <div class="req-card">
+      <div class="req-top">
+        <div><strong>${esc(r.desc)||'—'}</strong><div style="font-size:12px;color:var(--mut);margin-top:3px">${mChip(r.requestedBy)} — ${fmtDate(r.date)}</div></div>
+        <div class="apos" style="font-size:16px">${fmt(r.amount)}</div>
+      </div>
+      ${r.note?`<div style="font-size:12px;color:var(--mut)">${esc(r.note)}</div>`:''}
+      <div class="req-actions">
+        <button class="btn sm" onclick="approveRequest('${r.id}')">✅ موافقة وإضافة</button>
+        <button class="btn sm danger" onclick="rejectRequest('${r.id}')">✗ رفض</button>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--mut);font-size:13px">لا توجد طلبات بانتظار الموافقة</p>';
+}
+
+function submitRequest(){
+  if (SETUP_INCOMPLETE){ document.getElementById('req-error').textContent='لم يكتمل إعداد الموقع بعد (Apps Script).'; return; }
+  const requestedBy = document.getElementById('req-who').value;
+  const desc = document.getElementById('req-desc').value.trim();
+  const amount = Number(document.getElementById('req-amount').value||0);
+  const date = document.getElementById('req-date').value || new Date().toISOString().slice(0,10);
+  const note = document.getElementById('req-note').value.trim();
+  document.getElementById('req-error').textContent='';
+  if (!desc || !amount){ document.getElementById('req-error').textContent='يرجى تعبئة وصف المصروف والمبلغ.'; return; }
+
+  const btn = document.getElementById('req-submit-btn');
+  btn.disabled = true; btn.textContent='جارِ الإرسال...';
+
+  fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    body: JSON.stringify({ action:'submit', requestedBy, requestedByName:M[requestedBy].name, desc, amount, date, note })
+  }).then(r=>r.json()).then(res=>{
+    btn.disabled=false; btn.textContent='إرسال الطلب';
+    if (!res.ok) throw new Error(res.error||'unknown');
+    setBanner('S','✅ تم إرسال الطلب بنجاح. سيصل إشعار بالبريد الإلكتروني لحسين.');
+    document.getElementById('req-desc').value='';
+    document.getElementById('req-amount').value='';
+    document.getElementById('req-note').value='';
+    setTimeout(()=>document.getElementById('banner').style.display='none',4000);
+    // the request now lives in data.json on GitHub; refresh our local copy
+    loadData();
+  }).catch(err=>{
+    btn.disabled=false; btn.textContent='إرسال الطلب';
+    document.getElementById('req-error').textContent='تعذر إرسال الطلب: '+err.message;
+  });
+}
+
+function approveRequest(id){
+  if (!isAdmin) return;
+  adminOp('approveRequest', { id:id }, ()=>{ render(); }, (msg)=>{ setBanner('E',msg); });
+}
+function rejectRequest(id){
+  if (!isAdmin) return;
+  adminOp('rejectRequest', { id:id }, ()=>{ render(); }, (msg)=>{ setBanner('E',msg); });
+}
+
+// ── Admin auth ──
+function onAdminChipClick(){
+  document.getElementById('admin-tab-btn').style.display='';
+  showTab(4, document.getElementById('admin-tab-btn'));
+}
+function adminLogin(){
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+
+  if (SETUP_INCOMPLETE){
+    errEl.textContent = 'لم يتم ضبط رابط Google Apps Script بعد في كود الصفحة.';
+    return;
+  }
+  if (!u || !p){ errEl.textContent = 'يرجى إدخال اسم المستخدم وكلمة المرور.'; return; }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'جارِ التحقق...';
+
+  fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ action:'login', username:u, password:p }) })
+    .then(r=>r.json())
+    .then(res=>{
+      btn.disabled = false; btn.textContent = 'دخول';
+      if (res.ok){
+        isAdmin = true;
+        sessionStorage.setItem('tabuk_admin','1');
+        sessionStorage.setItem('tabuk_u', u);
+        sessionStorage.setItem('tabuk_p', p);
+        applyAdminUI();
+        render();
+      } else {
+        errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+      }
+    })
+    .catch(err=>{
+      btn.disabled = false; btn.textContent = 'دخول';
+      errEl.textContent = 'تعذر التحقق من الدخول: '+err.message;
+    });
+}
+function adminLogout(){
+  isAdmin = false;
+  sessionStorage.removeItem('tabuk_admin');
+  sessionStorage.removeItem('tabuk_u');
+  sessionStorage.removeItem('tabuk_p');
+  applyAdminUI();
+  showTab(0, document.querySelectorAll('.tab')[0]);
+  render();
+}
+
+// ── Tabs ──
+function showTab(idx, btn){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ── Modals ──
+let editExpId=null, editTrId=null;
+function openModal(kind){
+  document.getElementById('modal-'+kind).classList.add('active');
+  if (kind==='expense'){
+    editExpId=null; document.getElementById('exp-title').textContent='إضافة مصروف مشترك';
+    document.getElementById('exp-desc').value='';
+    document.getElementById('exp-total').value='';
+    document.getElementById('exp-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('exp-paidby').value='hjm';
+    document.getElementById('exp-share-hjm').value='';
+    document.getElementById('exp-share-mq').value='';
+    document.getElementById('exp-error').textContent='';
+    expShareManual = false;
+  }
+  if (kind==='transfer'){
+    editTrId=null; document.getElementById('tr-title').textContent='إضافة تحويل';
+    document.getElementById('tr-from').value='hjm'; document.getElementById('tr-to').value='mq';
+    document.getElementById('tr-amount').value='';
+    document.getElementById('tr-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('tr-note').value='';
+    document.getElementById('tr-error').textContent='';
+  }
+}
+function closeModal(kind){ document.getElementById('modal-'+kind).classList.remove('active'); }
+
+let expShareManual = false;
+function markExpenseManual(){ expShareManual = true; }
+function syncExpenseShares(){
+  if (expShareManual) return;
+  const total = Number(document.getElementById('exp-total').value||0);
+  document.getElementById('exp-share-hjm').value = (total/2).toFixed(2);
+  document.getElementById('exp-share-mq').value = (total/2).toFixed(2);
+}
+
+function saveExpense(){
+  if (!isAdmin) return;
+  const desc = document.getElementById('exp-desc').value.trim();
+  const total = Number(document.getElementById('exp-total').value||0);
+  const date = document.getElementById('exp-date').value;
+  const paidBy = document.getElementById('exp-paidby').value;
+  const shareHjm = Number(document.getElementById('exp-share-hjm').value||0);
+  const shareMq = Number(document.getElementById('exp-share-mq').value||0);
+  const errEl = document.getElementById('exp-error'); errEl.textContent='';
+  if (!desc || !total || !date){ errEl.textContent='يرجى تعبئة جميع الحقول المطلوبة.'; return; }
+
+  const btn = document.getElementById('exp-save-btn'); btn.disabled=true; btn.textContent='جارِ الحفظ...';
+  adminOp(editExpId?'editExpense':'addExpense', { id:editExpId, desc, total, date, paidBy, shareHjm, shareMq }, ()=>{
+    btn.disabled=false; btn.textContent='حفظ';
+    closeModal('expense'); render();
+  }, (msg)=>{ btn.disabled=false; btn.textContent='حفظ'; errEl.textContent=msg; });
+}
+
+function saveTransfer(){
+  if (!isAdmin) return;
+  const from = document.getElementById('tr-from').value;
+  const to = document.getElementById('tr-to').value;
+  const amount = Number(document.getElementById('tr-amount').value||0);
+  const date = document.getElementById('tr-date').value;
+  const note = document.getElementById('tr-note').value.trim();
+  const errEl = document.getElementById('tr-error'); errEl.textContent='';
+  if (!amount || !date || from===to){ errEl.textContent='يرجى تعبئة جميع الحقول المطلوبة بشكل صحيح.'; return; }
+
+  const btn = document.getElementById('tr-save-btn'); btn.disabled=true; btn.textContent='جارِ الحفظ...';
+  adminOp(editTrId?'editTransfer':'addTransfer', { id:editTrId, from, to, amount, date, note }, ()=>{
+    btn.disabled=false; btn.textContent='حفظ';
+    closeModal('transfer'); render();
+  }, (msg)=>{ btn.disabled=false; btn.textContent='حفظ'; errEl.textContent=msg; });
+}
+
+function editExpense(id){
+  const e = DATA.expenses.find(x=>x.id===id); if (!e || !isAdmin) return;
+  openModal('expense');
+  editExpId = id;
+  document.getElementById('exp-title').textContent='تعديل مصروف';
+  document.getElementById('exp-desc').value = e.desc||'';
+  document.getElementById('exp-total').value = e.total;
+  document.getElementById('exp-date').value = e.date;
+  document.getElementById('exp-paidby').value = e.paidBy;
+  document.getElementById('exp-share-hjm').value = e.shareHjm;
+  document.getElementById('exp-share-mq').value = e.shareMq;
+  expShareManual = true; // keep the saved shares unless the admin retypes them
+}
+function deleteExpense(id){
+  const e = DATA.expenses.find(x=>x.id===id); if (!e || !isAdmin) return;
+  if (!confirm('حذف المصروف "'+(e.desc||'')+'" بمبلغ '+e.total+' ر.س؟')) return;
+  adminOp('deleteExpense', { id }, ()=>render(), msg=>setBanner('E',msg));
+}
+function editTransfer(id){
+  const t = DATA.transfers.find(x=>x.id===id); if (!t || !isAdmin) return;
+  openModal('transfer');
+  editTrId = id;
+  document.getElementById('tr-title').textContent='تعديل تحويل';
+  document.getElementById('tr-from').value = t.from;
+  document.getElementById('tr-to').value = t.to;
+  document.getElementById('tr-amount').value = t.amount;
+  document.getElementById('tr-date').value = t.date;
+  document.getElementById('tr-note').value = t.note||'';
+}
+function deleteTransfer(id){
+  const t = DATA.transfers.find(x=>x.id===id); if (!t || !isAdmin) return;
+  if (!confirm('حذف هذا التحويل بمبلغ '+t.amount+' ر.س؟')) return;
+  adminOp('deleteTransfer', { id }, ()=>render(), msg=>setBanner('E',msg));
+}
+
+init();
+</script>
+</body>
+</html>
