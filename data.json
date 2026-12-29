@@ -188,6 +188,15 @@
       "paidBy": "mq",
       "shareHjm": 1250.0,
       "shareMq": 1250.0
+    },
+    {
+      "id": "e22",
+      "desc": "مصروف بتاريخ 27 ديسمبر 2026",
+      "total": 21.41,
+      "date": "2026-12-27",
+      "paidBy": "hjm",
+      "shareHjm": 10.7,
+      "shareMq": 10.71
     }
   ],
   "transfers": [
