@@ -179,6 +179,15 @@
       "paidBy": "hjm",
       "shareHjm": 978.64,
       "shareMq": 978.64
+    },
+    {
+      "id": "e21",
+      "desc": "أجار شهر ديسمبر 2026",
+      "total": 2500.0,
+      "date": "2026-12-27",
+      "paidBy": "mq",
+      "shareHjm": 1250.0,
+      "shareMq": 1250.0
     }
   ],
   "transfers": [
